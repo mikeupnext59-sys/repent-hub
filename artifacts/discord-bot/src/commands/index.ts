@@ -1,5 +1,6 @@
 import type { ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
 import * as admin from "./admin";
+import * as removeAdmin from "./removeAdmin";
 import * as createKey from "./createKey";
 import * as deleteKey from "./deleteKey";
 import * as activeKeys from "./activeKeys";
@@ -12,6 +13,7 @@ export interface Command {
 
 export const commands: Command[] = [
   admin,
+  removeAdmin,
   createKey,
   deleteKey,
   activeKeys,
