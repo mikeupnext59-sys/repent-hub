@@ -4,6 +4,7 @@ import {
   REST,
   Routes,
   Events,
+  ActivityType,
 } from "discord.js";
 import { commands } from "./commands/index";
 import { BOT_TOKEN, CLIENT_ID, GUILD_ID } from "./lib/env";
@@ -32,6 +33,11 @@ async function registerCommands() {
 
 client.once(Events.ClientReady, (readyClient) => {
   console.log(`Repent Hub is online as ${readyClient.user.tag}.`);
+
+  readyClient.user.setPresence({
+    activities: [{ name: "/help | repent.gg", type: ActivityType.Playing }],
+    status: "online",
+  });
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
