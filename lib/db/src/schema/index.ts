@@ -19,3 +19,4 @@
 
 export * from "./discordAdmins";
 export * from "./licenseKeys";
+export * from "./blacklistedUsers";

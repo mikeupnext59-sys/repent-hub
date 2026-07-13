@@ -3,7 +3,8 @@ import {
   EmbedBuilder,
   type ChatInputCommandInteraction,
 } from "discord.js";
-import { db, licenseKeysTable, type KeyDuration } from "@workspace/db";
+import { db, licenseKeysTable, blacklistedUsersTable, type KeyDuration } from "@workspace/db";
+import { eq } from "drizzle-orm";
 import { generateLicenseKey } from "../lib/keygen";
 import { computeExpiresAt, DURATION_CHOICES, DURATION_LABELS } from "../lib/duration";
 import { isKeyAdmin } from "../lib/permissions";
@@ -37,6 +38,20 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
   const duration = interaction.options.getString("duration", true) as KeyDuration;
   const customer = interaction.options.getUser("customer", true);
+
+  const [blacklisted] = await db
+    .select()
+    .from(blacklistedUsersTable)
+    .where(eq(blacklistedUsersTable.discordUserId, customer.id))
+    .limit(1);
+
+  if (blacklisted) {
+    await interaction.reply({
+      content: `<@${customer.id}> is blacklisted and cannot be issued new keys.`,
+      ephemeral: true,
+    });
+    return;
+  }
 
   const key = generateLicenseKey();
   const expiresAt = computeExpiresAt(duration);
