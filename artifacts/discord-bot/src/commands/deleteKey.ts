@@ -1,10 +1,12 @@
 import {
   SlashCommandBuilder,
+  EmbedBuilder,
   type ChatInputCommandInteraction,
 } from "discord.js";
 import { db, licenseKeysTable } from "@workspace/db";
 import { and, eq } from "drizzle-orm";
 import { isKeyAdmin } from "../lib/permissions";
+import { logEvent, LOG_CHANNELS } from "../lib/logChannels";
 
 export const data = new SlashCommandBuilder()
   .setName("delete-key")
@@ -59,4 +61,18 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     content: `Revoked key \`${key}\` (customer <@${existing.customerDiscordId}>).`,
     ephemeral: true,
   });
+
+  await logEvent(
+    interaction.client,
+    LOG_CHANNELS.keyDeleted,
+    new EmbedBuilder()
+      .setTitle("License Key Revoked")
+      .setColor(0xed4245)
+      .addFields(
+        { name: "Key", value: `\`${key}\`` },
+        { name: "Customer", value: `<@${existing.customerDiscordId}>` },
+        { name: "Revoked By", value: `<@${interaction.user.id}>` },
+      )
+      .setTimestamp(),
+  );
 }

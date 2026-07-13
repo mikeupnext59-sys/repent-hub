@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 import { generateLicenseKey } from "../lib/keygen";
 import { computeExpiresAt, DURATION_CHOICES, DURATION_LABELS } from "../lib/duration";
 import { isKeyAdmin } from "../lib/permissions";
+import { logEvent, LOG_CHANNELS } from "../lib/logChannels";
 
 export const data = new SlashCommandBuilder()
   .setName("create-key")
@@ -79,4 +80,23 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .setTimestamp();
 
   await interaction.reply({ embeds: [embed], ephemeral: true });
+
+  await logEvent(
+    interaction.client,
+    LOG_CHANNELS.keyCreated,
+    new EmbedBuilder()
+      .setTitle("License Key Created")
+      .setColor(0x5865f2)
+      .addFields(
+        { name: "Key", value: `\`${key}\`` },
+        { name: "Customer", value: `<@${customer.id}>` },
+        { name: "Duration", value: DURATION_LABELS[duration] },
+        { name: "Created By", value: `<@${interaction.user.id}>` },
+        {
+          name: "Expires",
+          value: expiresAt ? `<t:${Math.floor(expiresAt.getTime() / 1000)}:F>` : "Never",
+        },
+      )
+      .setTimestamp(),
+  );
 }

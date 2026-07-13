@@ -1,10 +1,12 @@
 import {
   SlashCommandBuilder,
   PermissionFlagsBits,
+  EmbedBuilder,
   type ChatInputCommandInteraction,
 } from "discord.js";
 import { db, discordAdminsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import { logEvent, LOG_CHANNELS } from "../lib/logChannels";
 
 export const data = new SlashCommandBuilder()
   .setName("removeadmin")
@@ -43,4 +45,17 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     content: `Removed key-management access from ${targetUser.tag}.`,
     ephemeral: true,
   });
+
+  await logEvent(
+    interaction.client,
+    LOG_CHANNELS.adminRemoved,
+    new EmbedBuilder()
+      .setTitle("Admin Access Removed")
+      .setColor(0xed4245)
+      .addFields(
+        { name: "User", value: `<@${targetUser.id}>` },
+        { name: "Removed By", value: `<@${interaction.user.id}>` },
+      )
+      .setTimestamp(),
+  );
 }

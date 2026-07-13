@@ -1,10 +1,12 @@
 import {
   SlashCommandBuilder,
+  EmbedBuilder,
   type ChatInputCommandInteraction,
 } from "discord.js";
 import { db, blacklistedUsersTable, licenseKeysTable } from "@workspace/db";
 import { and, eq } from "drizzle-orm";
 import { isKeyAdmin } from "../lib/permissions";
+import { logEvent, LOG_CHANNELS } from "../lib/logChannels";
 
 export const data = new SlashCommandBuilder()
   .setName("blacklist")
@@ -76,4 +78,19 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     content: `Blacklisted <@${customer.id}>${reason ? ` (reason: ${reason})` : ""}. ${summary} They can no longer be issued new keys.`,
     ephemeral: true,
   });
+
+  await logEvent(
+    interaction.client,
+    LOG_CHANNELS.blacklist,
+    new EmbedBuilder()
+      .setTitle("Customer Blacklisted")
+      .setColor(0xed4245)
+      .addFields(
+        { name: "Customer", value: `<@${customer.id}>` },
+        { name: "Blacklisted By", value: `<@${interaction.user.id}>` },
+        { name: "Reason", value: reason ?? "No reason given" },
+        { name: "Keys Revoked", value: String(revoked.length) },
+      )
+      .setTimestamp(),
+  );
 }

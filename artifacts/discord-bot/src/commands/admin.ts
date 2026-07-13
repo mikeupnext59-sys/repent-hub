@@ -1,10 +1,12 @@
 import {
   SlashCommandBuilder,
   PermissionFlagsBits,
+  EmbedBuilder,
   type ChatInputCommandInteraction,
 } from "discord.js";
 import { db, discordAdminsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import { logEvent, LOG_CHANNELS } from "../lib/logChannels";
 
 export const data = new SlashCommandBuilder()
   .setName("admin")
@@ -44,4 +46,17 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     content: `Granted key-management access to ${targetUser.tag}. They can now use /create-key, /delete-key, and /activekeys.`,
     ephemeral: true,
   });
+
+  await logEvent(
+    interaction.client,
+    LOG_CHANNELS.adminGranted,
+    new EmbedBuilder()
+      .setTitle("Admin Access Granted")
+      .setColor(0x57f287)
+      .addFields(
+        { name: "User", value: `<@${targetUser.id}>` },
+        { name: "Granted By", value: `<@${interaction.user.id}>` },
+      )
+      .setTimestamp(),
+  );
 }

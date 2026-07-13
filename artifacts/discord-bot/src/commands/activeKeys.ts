@@ -7,6 +7,7 @@ import { db, licenseKeysTable, type KeyDuration } from "@workspace/db";
 import { and, eq, gt, isNull, or } from "drizzle-orm";
 import { DURATION_LABELS } from "../lib/duration";
 import { isKeyAdmin } from "../lib/permissions";
+import { logEvent, LOG_CHANNELS } from "../lib/logChannels";
 
 const MAX_DESCRIPTION_LENGTH = 4000;
 
@@ -66,4 +67,17 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   embeds[0]!.setTitle(`Active License Keys (${rows.length})`).setColor(0x57f287);
 
   await interaction.reply({ embeds: embeds.slice(0, 10), ephemeral: true });
+
+  await logEvent(
+    interaction.client,
+    LOG_CHANNELS.activeKeys,
+    new EmbedBuilder()
+      .setTitle("Active Keys Viewed")
+      .setColor(0x5865f2)
+      .addFields(
+        { name: "Viewed By", value: `<@${interaction.user.id}>` },
+        { name: "Active Key Count", value: String(rows.length) },
+      )
+      .setTimestamp(),
+  );
 }
