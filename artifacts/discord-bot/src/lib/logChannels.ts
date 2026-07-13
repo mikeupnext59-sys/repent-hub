@@ -8,7 +8,32 @@ export const LOG_CHANNELS = {
   keyCreated: "1526100400904732794",
   keyDeleted: "1526100415882727524",
   activeKeys: "1526100362262741012",
+  bugs: "1518316273065394346",
 } as const;
+
+/**
+ * Posts an error to the bug-report log channel. Truncates the stack trace to
+ * fit an embed field and never throws -- error logging must never crash the
+ * process it's trying to report on.
+ */
+export async function logBug(
+  client: Client,
+  context: string,
+  err: unknown,
+): Promise<void> {
+  const message = err instanceof Error ? (err.stack ?? err.message) : String(err);
+
+  const embed = new EmbedBuilder()
+    .setTitle("Bug Detected")
+    .setColor(0xed4245)
+    .addFields(
+      { name: "Context", value: context.slice(0, 1024) },
+      { name: "Error", value: `\`\`\`${message.slice(0, 1000)}\`\`\`` },
+    )
+    .setTimestamp();
+
+  await logEvent(client, LOG_CHANNELS.bugs, embed);
+}
 
 /**
  * Posts a log embed to a fixed channel. Failures (missing channel, missing

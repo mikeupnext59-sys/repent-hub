@@ -8,6 +8,7 @@ import {
 } from "discord.js";
 import { commands } from "./commands/index";
 import { BOT_TOKEN, CLIENT_ID, GUILD_ID } from "./lib/env";
+import { logBug } from "./lib/logChannels";
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 const commandsByName = new Map(commands.map((c) => [c.data.name, c]));
@@ -50,6 +51,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
     await command.execute(interaction);
   } catch (err) {
     console.error(`Error executing /${interaction.commandName}:`, err);
+    await logBug(client, `Error executing /${interaction.commandName}`, err);
     if (interaction.replied || interaction.deferred) {
       await interaction.followUp({
         content: "Something went wrong running that command.",
@@ -62,6 +64,16 @@ client.on(Events.InteractionCreate, async (interaction) => {
       });
     }
   }
+});
+
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled promise rejection:", reason);
+  void logBug(client, "Unhandled promise rejection", reason);
+});
+
+process.on("uncaughtException", (err) => {
+  console.error("Uncaught exception:", err);
+  void logBug(client, "Uncaught exception", err);
 });
 
 async function main() {
