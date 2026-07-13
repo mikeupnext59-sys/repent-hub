@@ -14,8 +14,20 @@ const commandsByName = new Map(commands.map((c) => [c.data.name, c]));
 async function registerCommands() {
   const rest = new REST().setToken(BOT_TOKEN);
   const body = commands.map((c) => c.data.toJSON());
-  await rest.put(Routes.applicationGuildCommands(CLIENT_ID, GUILD_ID), { body });
-  console.log(`Registered ${commands.length} slash commands for guild ${GUILD_ID}.`);
+
+  // Global commands: work in every server the bot is added to (can take up
+  // to ~1 hour to propagate on first registration/changes).
+  await rest.put(Routes.applicationCommands(CLIENT_ID), { body });
+  console.log(`Registered ${commands.length} slash commands globally.`);
+
+  // Clean up the old guild-scoped commands from the previous setup so they
+  // don't show up as duplicates alongside the new global ones.
+  try {
+    await rest.put(Routes.applicationGuildCommands(CLIENT_ID, GUILD_ID), { body: [] });
+  } catch {
+    // Ignore -- the bot may no longer be in that guild, or never had
+    // guild-scoped commands registered.
+  }
 }
 
 client.once(Events.ClientReady, (readyClient) => {
