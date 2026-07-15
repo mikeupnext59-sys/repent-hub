@@ -8,6 +8,10 @@ import * as blacklist from "./blacklist";
 import * as unblacklist from "./unblacklist";
 import * as stats from "./stats";
 import * as customer from "./customer";
+import * as admins from "./admins";
+import * as lookupKey from "./lookupKey";
+import * as transferKey from "./transferKey";
+import * as renewKey from "./renewKey";
 
 export interface Command {
   data: SlashCommandBuilder;
@@ -24,4 +28,8 @@ export const commands: Command[] = [
   unblacklist,
   stats,
   customer,
+  admins,
+  lookupKey,
+  transferKey,
+  renewKey,
 ] as Command[];
