@@ -7,6 +7,7 @@ import * as activeKeys from "./activeKeys";
 import * as blacklist from "./blacklist";
 import * as unblacklist from "./unblacklist";
 import * as stats from "./stats";
+import * as customer from "./customer";
 
 export interface Command {
   data: SlashCommandBuilder;
@@ -22,4 +23,5 @@ export const commands: Command[] = [
   blacklist,
   unblacklist,
   stats,
+  customer,
 ] as Command[];
